@@ -25,7 +25,5 @@ jobs:
         with:
           ruby-version: '3.3'
           bundler-cache: true
-      - run: bundle binstubs jekyll --path ./test/bin
-      - run: echo "$GITHUB_WORKSPACE/test/bin" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npm test

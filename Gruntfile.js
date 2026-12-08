@@ -11,7 +11,8 @@ module.exports = function (grunt) {
 
 		jekyll: {
 			options: {
-				src: 'test/app'
+				src: 'test/app',
+				bundleExec: Boolean(process.env.BUNDLE_GEMFILE)
 			},
 			actual: {
 				options: {
@@ -22,8 +23,7 @@ module.exports = function (grunt) {
 				options: {
 					src: 'test/raw-app',
 					dest: 'test/expected-raw',
-					raw: 'smoke_value: raw-config-loaded',
-					bundleExec: Boolean(process.env.BUNDLE_GEMFILE)
+					raw: 'smoke_value: raw-config-loaded'
 				}
 			},
 			expected : {

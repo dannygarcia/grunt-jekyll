@@ -293,8 +293,6 @@ CI runs on Node.js 22 and 24 with Ruby 3.3 and Jekyll 4.4.1. To reproduce it loc
 ```sh
 export BUNDLE_GEMFILE="$PWD/test/Gemfile"
 bundle install
-bundle binstubs jekyll --path ./test/bin
-export PATH="$PWD/test/bin:$PATH"
 npm ci
 npm test
 ```
