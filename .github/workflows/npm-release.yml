@@ -90,3 +90,43 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           npm publish ./package.tgz --access public --ignore-scripts
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the matching GitHub release
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable release version" >&2
+            exit 1
+          fi
+          ref="refs/tags/$RELEASE_VERSION"
+          resolve_tag() {
+            git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$ref" "$ref^{}" |
+              awk -v ref="$ref" '$2 == ref { tag = $1 } $2 == ref "^{}" { peeled = $1 } END { print peeled ? peeled : tag }'
+          }
+          tag_commit="$(resolve_tag)"
+          if [[ -n "$tag_commit" && "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "Refusing to reuse a tag pointing to a different commit" >&2
+            exit 1
+          fi
+          if draft="$(gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"; then
+            if [[ "$draft" != false || "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "Existing GitHub release is a draft or has no matching public tag" >&2
+              exit 1
+            fi
+            echo "GitHub release already exists for this commit"
+            exit 0
+          fi
+          gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$RELEASE_VERSION" --generate-notes \
+            --notes "[View on npm](https://www.npmjs.com/package/grunt-jekyll/v/$RELEASE_VERSION)"
+          [[ "$(resolve_tag)" == "$GITHUB_SHA" ]]
