@@ -1,3 +1,7 @@
+## 2.0.1
+
+- Update the GitHub Actions used to test, package, and publish releases. No plugin behavior changes.
+
 ## 2.0.0
 
 ### Breaking changes
