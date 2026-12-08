@@ -1,16 +1,14 @@
 # grunt-jekyll
 
 [![npm Version](https://img.shields.io/npm/v/grunt-jekyll.svg)](https://www.npmjs.com/package/grunt-jekyll)
-[![Build Status](https://travis-ci.org/dannygarcia/grunt-jekyll.svg?branch=master)](https://travis-ci.org/dannygarcia/grunt-jekyll)
-[![Dependency Status](https://david-dm.org/dannygarcia/grunt-jekyll.svg?theme=shields.io)](https://david-dm.org/dannygarcia/grunt-jekyll)
-[![devDependency Status](https://david-dm.org/dannygarcia/grunt-jekyll/dev-status.svg?theme=shields.io)](https://david-dm.org/dannygarcia/grunt-jekyll#info=devDependencies)
+[![Tests](https://github.com/dannygarcia/grunt-jekyll/actions/workflows/test.yml/badge.svg)](https://github.com/dannygarcia/grunt-jekyll/actions/workflows/test.yml)
 [![npm Downloads](https://img.shields.io/npm/dm/grunt-jekyll.svg)](https://www.npmjs.com/package/grunt-jekyll)
 
 > Compile [Jekyll](http://jekyllrb.com/) sites with [Grunt](http://gruntjs.com/).
 
 ## Getting Started
 
-This plugin requires [Grunt](http://gruntjs.com/) `~0.4.0` and [Jekyll](http://jekyllrb.com/) `>= v1.0.0`.
+This branch supports Node.js 22 or newer and [Grunt](https://gruntjs.com/) 1.6.3 or another compatible 1.x version. CI exercises [Jekyll](https://jekyllrb.com/) 4.4.x. If you are on older Node.js or Grunt, check these requirements before upgrading.
 
 If you haven't used [Grunt](http://gruntjs.com/) before, be sure to check out the [Getting Started](http://gruntjs.com/getting-started) guide which explains how to create a [Gruntfile](http://gruntjs.com/sample-gruntfile) as well as install and use Grunt plugins. Once you're familiar with that process you may install this plugin with the command:
 
@@ -287,3 +285,25 @@ grunt.initConfig({
 ## License
 
 MIT
+
+## Running the tests
+
+CI runs on Node.js 22 and 24 with Ruby 3.3 and Jekyll 4.4.1. To reproduce it locally:
+
+```sh
+export BUNDLE_GEMFILE="$PWD/test/Gemfile"
+bundle install
+npm ci --ignore-scripts
+npm audit --audit-level=high
+npm test
+```
+
+The tests run two real Jekyll builds through Grunt, one using raw YAML, and check that temporary config files are removed. The lockfiles make CI repeatable; Dependabot proposes updates to npm, Ruby gems, and Actions. Consumers can install compatible Grunt updates without waiting for a plugin release.
+
+## Releases
+
+Changes that raise the Node or Grunt minimum need a major release. Review the changelog and commit the intended version and updated npm lockfile before dispatching a release.
+
+One-time setup: in GitHub, create the `npm-release` environment and restrict deployments to the `master` branch. In [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/), select GitHub Actions with owner `dannygarcia`, repository `grunt-jekyll`, workflow file `npm-release.yml`, and environment `npm-release`. Allow staging only. No npm token should be added to GitHub.
+
+From Actions → **Prepare npm release**, run the workflow on `master` with the exact version in `package.json`. Leave **Submit the tarball to npm staging** off for a dry run that tests and stores the tarball in GitHub only. Enable it to stage the tested tarball on npm. A package maintainer reviews and approves the staged version on npm with 2FA before it goes public. Merging or tagging alone does not publish anything.

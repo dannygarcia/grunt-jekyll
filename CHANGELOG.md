@@ -1,3 +1,15 @@
+## Unreleased
+
+### Breaking changes
+
+- Requires Node.js 22 or newer and Grunt 1.6.3 or a compatible 1.x release. Use the previous version if you cannot upgrade your toolchain.
+
+### Security and maintenance
+
+- Remove the `tmp` runtime dependency and clean up temporary YAML after builds.
+- Replace legacy development and release tooling with Node’s built-in test runner and a manual release checklist.
+- Test real Jekyll builds with locked dependencies and pinned GitHub Actions.
+
 <a name="1.0.1"></a>
 ## [1.0.1](https://github.com/dannygarcia/grunt-jekyll/compare/v1.0.0...v1.0.1) (2019-08-24)
 

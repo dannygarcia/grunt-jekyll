@@ -1,0 +1,92 @@
+name: Prepare npm release
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/npm-release.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version already committed in package.json (for example, 2.0.0)
+        required: true
+        type: string
+      stage_package:
+        description: Submit the tarball to npm staging (off for a dry run)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_FROZEN: "true"
+      BUNDLE_GEMFILE: ${{ github.workspace }}/test/Gemfile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate package and requested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          node <<'JS'
+          const pkg = require('./package.json');
+          if (pkg.name !== 'grunt-jekyll') throw new Error('Unexpected package name');
+          if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+            const v = process.env.RELEASE_VERSION;
+            if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v) || pkg.version !== v) {
+              throw new Error('Enter a stable version matching package.json on master');
+            }
+          }
+          JS
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
+        with:
+          ruby-version: '3.3'
+      - run: bundle install
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - name: Pack and checksum
+        run: |
+          mkdir release
+          npm pack --ignore-scripts --pack-destination release
+          cd release
+          mv grunt-jekyll-*.tgz package.tgz
+          sha256sum package.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: npm-package
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  stage:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.stage_package
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: npm-release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: npm-package
+      - name: Stage the tested tarball with npm Trusted Publishing
+        run: |
+          sha256sum --check SHA256SUMS
+          npm stage publish ./package.tgz --access public --ignore-scripts

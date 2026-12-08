@@ -1,2 +1,5 @@
 #!/usr/bin/env node
-require('grunt').npmTasks('grunt-jekyll').cli();
+'use strict';
+
+// Keep the historical executable working with the supported Grunt CLI.
+require('grunt/bin/grunt');
