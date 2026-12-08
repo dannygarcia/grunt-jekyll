@@ -300,6 +300,10 @@ npm test
 
 The tests run two real Jekyll builds through Grunt, one using raw YAML, and check that temporary config files are removed. The lockfiles make CI repeatable; Dependabot proposes updates to npm, Ruby gems, and Actions. Consumers can install compatible Grunt updates without waiting for a plugin release.
 
-## Release checklist
+## Releases
 
-Review the changelog and run the tests and a dry-run package build before publishing. Changes that raise the Node or Grunt minimum need a major release. Review the packaged files with `npm pack --dry-run` and confirm a fresh test install before using the standard `npm version` and `npm publish` commands. This repository does not publish automatically.
+Changes that raise the Node or Grunt minimum need a major release. Review the changelog and commit the intended version and updated npm lockfile before dispatching a release.
+
+One-time setup: in GitHub, create the `npm-release` environment and restrict deployments to the `master` branch. In [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/), select GitHub Actions with owner `dannygarcia`, repository `grunt-jekyll`, workflow file `npm-release.yml`, and environment `npm-release`. Allow staging only. No npm token should be added to GitHub.
+
+From Actions → **Prepare npm release**, run the workflow on `master` with the exact version in `package.json`. Leave **Submit the tarball to npm staging** off for a dry run that tests and stores the tarball in GitHub only. Enable it to stage the tested tarball on npm. A package maintainer reviews and approves the staged version on npm with 2FA before it goes public. Merging or tagging alone does not publish anything.
