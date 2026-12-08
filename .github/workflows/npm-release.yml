@@ -1,4 +1,4 @@
-name: Prepare npm release
+name: Release to npm
 
 on:
   pull_request:
@@ -10,8 +10,8 @@ on:
         description: Exact version already committed in package.json (for example, 2.0.0)
         required: true
         type: string
-      stage_package:
-        description: Submit the tarball to npm staging (off for a dry run)
+      publish_package:
+        description: Publish the tested tarball to npm (off for a dry run)
         default: false
         type: boolean
 
@@ -69,8 +69,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  stage:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.stage_package
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_package
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: npm-package
-      - name: Stage the tested tarball with npm Trusted Publishing
+      - name: Publish the tested tarball with npm Trusted Publishing
         run: |
           sha256sum --check SHA256SUMS
-          npm stage publish ./package.tgz --access public --ignore-scripts
+          npm publish ./package.tgz --access public --ignore-scripts
