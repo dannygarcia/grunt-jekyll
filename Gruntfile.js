@@ -1,100 +1,29 @@
 'use strict';
 
-module.exports = function (grunt) {
+const path = require('node:path');
 
-	require('load-grunt-tasks')(grunt);
+module.exports = function (grunt) {
+	const output = process.env.GRUNT_JEKYLL_TEST_OUTPUT || 'test';
 
 	grunt.initConfig({
-		pkg: {
-			name: 'grunt-jekyll'
-		},
-
 		jekyll: {
 			options: {
 				src: 'test/app',
 				bundleExec: Boolean(process.env.BUNDLE_GEMFILE)
 			},
-			actual: {
-				options: {
-					dest: 'test/actual'
-				}
+			expected: {
+				options: { dest: path.join(output, 'expected') }
 			},
 			raw: {
 				options: {
 					src: 'test/raw-app',
-					dest: 'test/expected-raw',
+					dest: path.join(output, 'expected-raw'),
 					raw: 'smoke_value: raw-config-loaded'
 				}
-			},
-			expected : {
-				options: {
-					dest: 'test/expected'
-				}
-			}
-		},
-
-		mochaTest: {
-			options: {
-				reporter: 'list'
-			},
-			src: 'test/test.js'
-		},
-
-		jshint: {
-			options: {
-				jshintrc: '.jshintrc'
-			},
-			files: {
-				src: ['Gruntfile.js', 'tasks/*.js', 'test/*.js']
-			}
-		},
-
-		conventionalChangelog: {
-			options: {
-				changelogOpts: {
-					preset: 'angular'
-				}
-			},
-			dist: {
-				src: 'CHANGELOG.md'
-			}
-		},
-
-		bump: {
-			options: {
-				files: ['package.json'],
-				commitMessage: 'chore: release v%VERSION%',
-				commitFiles: ['-a'],
-				tagMessage: 'chore: create tag %VERSION%',
-				push: false
-			}
-		},
-
-		'npm-contributors': {
-			options: {
-				commitMessage: 'chore: update contributors'
 			}
 		}
 	});
 
 	grunt.loadTasks('tasks');
-
-	grunt.registerTask('test', [
-		'jshint',
-		'jekyll:expected',
-		'jekyll:raw',
-		'mochaTest'
-	]);
-
-	grunt.registerTask('release', 'bump, changelog and publish to npm.', function(type) {
-		grunt.task.run([
-			'npm-contributors',
-			'bump:' + (type || 'patch') + ':bump-only',
-			'conventionalChangelog',
-			'bump-commit',
-			'npm-publish'
-		]);
-	});
-
-	grunt.registerTask('default', 'test');
+	grunt.registerTask('default', ['jekyll:expected', 'jekyll:raw']);
 };

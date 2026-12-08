@@ -8,7 +8,7 @@
 
 ## Getting Started
 
-This plugin requires [Grunt](http://gruntjs.com/) `~0.4.0` and [Jekyll](http://jekyllrb.com/) `>= v1.0.0`.
+This branch supports Node.js 22 or newer and [Grunt](https://gruntjs.com/) 1.6.3 or another compatible 1.x version. CI exercises [Jekyll](https://jekyllrb.com/) 4.4.x. If you are on older Node.js or Grunt, check these requirements before upgrading.
 
 If you haven't used [Grunt](http://gruntjs.com/) before, be sure to check out the [Getting Started](http://gruntjs.com/getting-started) guide which explains how to create a [Gruntfile](http://gruntjs.com/sample-gruntfile) as well as install and use Grunt plugins. Once you're familiar with that process you may install this plugin with the command:
 
@@ -293,8 +293,13 @@ CI runs on Node.js 22 and 24 with Ruby 3.3 and Jekyll 4.4.1. To reproduce it loc
 ```sh
 export BUNDLE_GEMFILE="$PWD/test/Gemfile"
 bundle install
-npm ci
+npm ci --ignore-scripts
+npm audit --audit-level=high
 npm test
 ```
 
-The tests build one site through Grunt and verify that a second build reads a temporary YAML config through Bundler.
+The tests run two real Jekyll builds through Grunt, one using raw YAML, and check that temporary config files are removed. The lockfiles make CI repeatable; Dependabot proposes updates to npm, Ruby gems, and Actions. Consumers can install compatible Grunt updates without waiting for a plugin release.
+
+## Release checklist
+
+Review the changelog and run the tests and a dry-run package build before publishing. Changes that raise the Node or Grunt minimum need a major release. Review the packaged files with `npm pack --dry-run` and confirm a fresh test install before using the standard `npm version` and `npm publish` commands. This repository does not publish automatically.
