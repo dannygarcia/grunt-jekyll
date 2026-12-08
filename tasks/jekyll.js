@@ -2,7 +2,8 @@
 
 module.exports = function (grunt) {
 	var fs = require('fs');
-	var tmp = require('tmp');
+	var os = require('os');
+	var path = require('path');
 	var exec = require('child_process').exec;
 
 	grunt.registerMultiTask('jekyll', 'This triggers the `jekyll` command.', function () {
@@ -51,6 +52,7 @@ module.exports = function (grunt) {
 		};
 		var majorVersion;
 		var rawConfigFile;
+		var rawConfigDir;
 
 		function testExists (next) {
 			var versionCommand = options.bundleExec ? 'bundle exec jekyll -v' : 'jekyll -v';
@@ -69,26 +71,40 @@ module.exports = function (grunt) {
 			});
 		}
 
-		// Create temporary config file if needed
+		function cleanupConfig () {
+			if (!rawConfigDir) {
+				return;
+			}
+			try {
+				fs.unlinkSync(rawConfigFile);
+			}
+			catch (error) {
+				if (error.code !== 'ENOENT') {
+					grunt.log.error(error);
+				}
+			}
+			try {
+				fs.rmdirSync(rawConfigDir);
+			}
+			catch (error) {
+				grunt.log.error(error);
+			}
+		}
+
 		function configContext (next) {
 			if (options.raw) {
-				// Tmp file is only available within the context of this function
-				tmp.file({ prefix: '_config.', postfix: '.yml' }, function (err, path, fd) {
-
-					rawConfigFile = path;
-
-					if (err) {
-						grunt.fail.warn(err);
-					}
-
-					// Write raw to file
-					fs.writeSync(fd, new Buffer(options.raw), 0, options.raw.length);
-					next();
-				});
+				try {
+					rawConfigDir = fs.mkdtempSync(path.join(os.tmpdir(), 'grunt-jekyll-'));
+					rawConfigFile = path.join(rawConfigDir, '_config.yml');
+					fs.writeFileSync(rawConfigFile, options.raw, { mode: 0o600 });
+				}
+				catch (error) {
+					cleanupConfig();
+					grunt.fail.warn(error);
+					return done(false);
+				}
 			}
-			else {
-				next();
-			}
+			next();
 		}
 
 		// Run configContext with command execution as a callback
@@ -148,6 +164,7 @@ module.exports = function (grunt) {
 			}
 
 			var child = grunt.util.spawn({cmd: cmd, args: args}, function (err) {
+				cleanupConfig();
 				if (err) {
 					grunt.fail.warn(err);
 					done(false);

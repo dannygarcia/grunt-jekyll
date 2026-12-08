@@ -14,5 +14,9 @@ describe('grunt', function () {
 
 			assert.equal(actual, expected);
 		});
+		it('should read raw YAML configuration during the build', function () {
+			var output = grunt.file.read('./test/expected-raw/index.html');
+			assert.strictEqual(output.trim(), 'raw-config-loaded');
+		});
 	});
 });

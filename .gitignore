@@ -3,3 +3,7 @@ node_modules/
 test/expected/
 /npm-debug.log
 .jekyll-metadata
+
+test/expected-raw/
+test/Gemfile.lock
+test/bin/

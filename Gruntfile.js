@@ -18,6 +18,14 @@ module.exports = function (grunt) {
 					dest: 'test/actual'
 				}
 			},
+			raw: {
+				options: {
+					src: 'test/raw-app',
+					dest: 'test/expected-raw',
+					raw: 'smoke_value: raw-config-loaded',
+					bundleExec: Boolean(process.env.BUNDLE_GEMFILE)
+				}
+			},
 			expected : {
 				options: {
 					dest: 'test/expected'
@@ -74,6 +82,7 @@ module.exports = function (grunt) {
 	grunt.registerTask('test', [
 		'jshint',
 		'jekyll:expected',
+		'jekyll:raw',
 		'mochaTest'
 	]);
 

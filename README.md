@@ -1,9 +1,7 @@
 # grunt-jekyll
 
 [![npm Version](https://img.shields.io/npm/v/grunt-jekyll.svg)](https://www.npmjs.com/package/grunt-jekyll)
-[![Build Status](https://travis-ci.org/dannygarcia/grunt-jekyll.svg?branch=master)](https://travis-ci.org/dannygarcia/grunt-jekyll)
-[![Dependency Status](https://david-dm.org/dannygarcia/grunt-jekyll.svg?theme=shields.io)](https://david-dm.org/dannygarcia/grunt-jekyll)
-[![devDependency Status](https://david-dm.org/dannygarcia/grunt-jekyll/dev-status.svg?theme=shields.io)](https://david-dm.org/dannygarcia/grunt-jekyll#info=devDependencies)
+[![Tests](https://github.com/dannygarcia/grunt-jekyll/actions/workflows/test.yml/badge.svg)](https://github.com/dannygarcia/grunt-jekyll/actions/workflows/test.yml)
 [![npm Downloads](https://img.shields.io/npm/dm/grunt-jekyll.svg)](https://www.npmjs.com/package/grunt-jekyll)
 
 > Compile [Jekyll](http://jekyllrb.com/) sites with [Grunt](http://gruntjs.com/).
@@ -287,3 +285,18 @@ grunt.initConfig({
 ## License
 
 MIT
+
+## Running the tests
+
+CI runs on Node.js 22 and 24 with Ruby 3.3 and Jekyll 4.4.1. To reproduce it locally:
+
+```sh
+export BUNDLE_GEMFILE="$PWD/test/Gemfile"
+bundle install
+bundle binstubs jekyll --path ./test/bin
+export PATH="$PWD/test/bin:$PATH"
+npm ci
+npm test
+```
+
+The tests build one site through Grunt and verify that a second build reads a temporary YAML config through Bundler.
